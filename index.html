@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS Responsive Classroom</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#e8edf5;color:#14213d;height:100vh;display:flex;flex-direction:column}
+header{background:#14213d;color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+h1{font-size:18px;margin-right:12px}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #8b9bc0;border-radius:6px;background:transparent;color:inherit;cursor:pointer}
+button.on{background:#ffd166;border-color:#ffd166;color:#14213d;font-weight:700}
+#note{padding:10px 14px;background:#fff3cd;font-size:15px;line-height:1.5}
+main{flex:1;min-height:0;display:grid;grid-template-columns:2fr 3fr;gap:10px;padding:10px}
+.left{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-height:0}
+.box{display:flex;flex-direction:column;background:#fff;border-radius:8px;overflow:hidden;min-height:0}
+.bar{padding:6px 10px;display:flex;gap:8px;align-items:center;font-weight:700;border-bottom:1px solid #d5dce8;flex-wrap:wrap}
+.bar span{margin-right:auto}
+textarea{flex:1;border:0;resize:none;padding:10px;background:#101a30;color:#e6edff;font:14px/1.5 Consolas,monospace;white-space:pre;tab-size:2}
+#stage{flex:1;overflow:auto;background:#c9d2e3;padding:10px;min-height:0}
+#holder{margin:0 auto;overflow:hidden}
+iframe{border:0;background:#fff;transform-origin:0 0;display:block}
+.phone iframe{border:10px solid #14213d;border-radius:28px}
+@media(max-width:800px){body{height:auto}main{grid-template-columns:1fr}.left{grid-template-rows:320px 320px}#stage{height:600px;flex:none}}
+</style>
+</head>
+<body>
+<header><h1>CSS Responsive Classroom</h1><nav id="tabs"></nav></header>
+<p id="note"></p>
+<main>
+  <div class="left">
+    <section class="box"><div class="bar">HTML code</div><textarea id="html" spellcheck="false"></textarea></section>
+    <section class="box"><div class="bar">CSS code</div><textarea id="css" spellcheck="false"></textarea></section>
+  </div>
+  <section class="box">
+    <div class="bar"><span id="size">Output</span>
+      <button id="mob">📱 Mobile</button><button id="desk">🖥️ Desktop</button><button id="reset">Reset code</button></div>
+    <div id="stage"><div id="holder"><iframe id="out" title="Live output"></iframe></div></div>
+  </section>
+</main>
+<script>
+const cards=`<div class="box">
+  <div>Card 1</div>
+  <div>Card 2</div>
+  <div>Card 3</div>
+</div>`;
+const card=`.box div {
+  background: #dbe7ff;
+  padding: 30px;
+}
+`;
+const lessons=[
+{name:'1. Viewport',note:'This line goes inside <head>. It tells a real phone to use its own screen width, so media queries work correctly. This preview does not change if you remove it; test it on a real phone.',
+html:`<meta name="viewport" content="width=device-width, initial-scale=1">
+<h1>Hello students</h1>`,
+css:``},
+{name:'2. Media query',note:'The color is pink on a phone. When the screen is 600px or wider, the media query changes it to green.',
+html:`<h1>Hello students</h1>`,
+css:`h1 {
+  background: pink;
+}
+@media (min-width: 600px) {
+  h1 { background: lightgreen; }
+}`},
+{name:'3. Cards',note:'Cards stack on a phone and sit side by side on a desktop.',
+html:cards,
+css:card+`.box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 600px) {
+  .box { flex-direction: row; }
+}`},
+{name:'4. Grid view',note:'1 column on a phone, 3 columns on a desktop.',
+html:cards,
+css:card+`.box {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 600px) {
+  .box { grid-template-columns: 1fr 1fr 1fr; }
+}`},
+{name:'5. Navbar',note:'Menu links go down on a phone and across on a desktop.',
+html:`<nav>
+  <a>Home</a>
+  <a>About</a>
+  <a>Contact</a>
+</nav>`,
+css:`nav {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+@media (min-width: 600px) {
+  nav { flex-direction: row; }
+}`},
+{name:'6. Text size',note:'Small text on a phone, big text on a desktop.',
+html:`<p>Responsive text</p>`,
+css:`p {
+  font-size: 20px;
+}
+@media (min-width: 600px) {
+  p { font-size: 60px; }
+}`},
+{name:'7. Hide & show',note:'The side menu is hidden on a phone and shown on a desktop.',
+html:`<h2>Main content</h2>
+<aside>Side menu</aside>`,
+css:`aside {
+  display: none;
+  background: gold;
+  padding: 20px;
+}
+@media (min-width: 600px) {
+  aside { display: block; }
+}`}
+];
+const $=id=>document.getElementById(id);
+let cur=0,mobile=false;
+const saved=lessons.map(l=>({html:l.html,css:l.css}));
+function render(){
+  $('out').srcdoc=`<!DOCTYPE html><meta charset="UTF-8"><style>${$('css').value}</style><body>${$('html').value}</body>`;
+}
+function fit(){
+  const w=mobile?375:1100,b=mobile?20:0,h=mobile?667:650;
+  const s=Math.min(1,($('stage').clientWidth-20)/(w+b));
+  const f=$('out');
+  f.style.width=w+b+'px';f.style.height=h+b+'px';f.style.transform=`scale(${s})`;
+  $('holder').style.width=(w+b)*s+'px';$('holder').style.height=(h+b)*s+'px';
+  $('stage').className=mobile?'phone':'';
+  $('size').textContent=`Output: ${w}px wide`;
+  $('mob').className=mobile?'on':'';$('desk').className=mobile?'':'on';
+}
+function load(i){
+  cur=i;
+  $('html').value=saved[i].html;$('css').value=saved[i].css;
+  $('note').textContent=lessons[i].note;
+  [...$('tabs').children].forEach((b,j)=>b.className=i===j?'on':'');
+  render();
+}
+lessons.forEach((l,i)=>{
+  const b=document.createElement('button');
+  b.textContent=l.name;b.onclick=()=>load(i);$('tabs').append(b,' ');
+});
+['html','css'].forEach(k=>$(k).oninput=()=>{saved[cur][k]=$(k).value;render()});
+$('mob').onclick=()=>{mobile=true;fit()};
+$('desk').onclick=()=>{mobile=false;fit()};
+$('reset').onclick=()=>{saved[cur]={html:lessons[cur].html,css:lessons[cur].css};load(cur)};
+new ResizeObserver(fit).observe($('stage'));
+load(0);fit();
+</script>
+</body>
+</html>
